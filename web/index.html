@@ -2,92 +2,197 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Money · First-hour momentum</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money: NSE intraday picks</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#13223a">
+<link rel="icon" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Money">
 <style>
 :root {
   color-scheme: light;
-  --bg: #f4f5f7; --surface-1: #fcfcfb; --border: #e3e2de;
-  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
-  --series-1: #2a78d6; --accent: #1c5cab; --accent-ink: #ffffff;
-  --good: #0ca30c; --good-text: #006300; --critical: #d03b3b; --critical-text: #b42323;
-  --warning: #fab219; --grid: #ecebe7; --level: #8a8984;
-  --chip: #eef3fb;
+  --ink: #13223a; --ink-2: #24364f; --on-ink: #e9eef6; --on-ink-dim: #9fb0c8;
+  --bg: #f3f5f8; --surface-1: #ffffff; --surface-2: #f8fafc; --border: #d9dfe7;
+  --text-primary: #14181f; --text-secondary: #4a5463; --text-muted: #6b7584;
+  --accent: #0b6e6e; --accent-ink: #ffffff; --accent-soft: #e3f1f0; --series-1: #2c6fb3;
+  --good: #137a45; --good-text: #0f6a3b; --good-soft: #e4f3ea;
+  --critical: #b42d2d; --critical-text: #a32626; --critical-soft: #f8e6e5;
+  --warning: #b7791f; --warning-soft: #fbf1df; --grid: #e7ebf0; --level: #8a94a3; --chip: #eef2f7;
+  --r-sm: 6px; --r-md: 10px;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-c: "IBM Plex Sans Condensed", "IBM Plex Sans", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #111110; --surface-1: #1a1a19; --border: #2e2e2b;
-    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
-    --series-1: #3987e5; --accent: #3987e5; --accent-ink: #ffffff;
-    --good: #0ca30c; --good-text: #3ec43e; --critical: #d03b3b; --critical-text: #ef6b6b;
-    --grid: #262624; --level: #9a998f; --chip: #1f2a3a;
+    --ink: #0d1626; --ink-2: #1a2a42; --on-ink: #e2e8f1; --on-ink-dim: #8ea0b9;
+    --bg: #0f1724; --surface-1: #162133; --surface-2: #1b283c; --border: #2a3a52;
+    --text-primary: #e8edf4; --text-secondary: #b4bfcf; --text-muted: #8a97aa;
+    --accent: #3bb3ae; --accent-ink: #04201f; --accent-soft: #123536; --series-1: #5b9de0;
+    --good: #3dbb7a; --good-text: #5fd196; --good-soft: #12332a;
+    --critical: #e06060; --critical-text: #f08080; --critical-soft: #3a1c22;
+    --warning: #e0a63a; --warning-soft: #3a2e16; --grid: #223147; --level: #7f8ca0; --chip: #1e2c42;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); }
-header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
-.brand { font-weight: 800; font-size: 20px; letter-spacing: .08em; color: var(--accent); }
-.brand small { display: block; font-weight: 500; letter-spacing: 0; font-size: 12px; color: var(--text-secondary); }
-.status { margin-left: auto; text-align: right; font-size: 13px; color: var(--text-secondary); }
-.status b { color: var(--text-primary); }
-nav { display: flex; gap: 4px; padding: 0 24px; background: var(--surface-1); border-bottom: 1px solid var(--border); }
-nav button { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--text-secondary); border-bottom: 2px solid transparent; cursor: pointer; }
-nav button.on { color: var(--text-primary); border-color: var(--accent); font-weight: 600; }
-main { max-width: 1180px; margin: 0 auto; padding: 18px 24px 40px; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 16px; }
-.controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--text-secondary); gap: 3px; }
-select, input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
-input[type=number] { width: 100px; }
-.btn { font: inherit; font-weight: 600; padding: 7px 16px; border-radius: 6px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+body { margin: 0; font: 15px/1.5 var(--font); background: var(--bg); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* top bar */
+header { display: flex; align-items: center; gap: 14px; padding: 12px 24px; background: var(--ink); color: var(--on-ink); flex-wrap: wrap; }
+.brand { font-family: var(--font-c); font-weight: 700; font-size: 24px; letter-spacing: -.01em; color: var(--on-ink); line-height: 1.1; }
+.brand small { display: block; font-family: var(--font); font-weight: 400; font-size: 12px; color: var(--on-ink-dim); letter-spacing: 0; }
+.status { margin-left: auto; text-align: right; font-size: 13px; color: var(--on-ink-dim); line-height: 1.45; }
+.status b { color: var(--on-ink); font-weight: 600; }
+.status a { color: var(--on-ink); }
+.alertbtn { margin-left: auto; background: transparent; color: var(--on-ink); border: 1px solid var(--ink-2); font-weight: 600; }
+.alertbtn:hover { border-color: var(--on-ink-dim); }
+.alertbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.alertbtn + .status { margin-left: 14px; }
+#installbtn + .alertbtn { margin-left: 8px; }
+body.standalone header { padding-top: max(12px, env(safe-area-inset-top)); }
+nav { display: flex; gap: 2px; padding: 0 24px; background: var(--ink); overflow-x: auto; scrollbar-width: none; }
+nav button { border: 0; background: none; padding: 10px 14px 11px; font: inherit; font-size: 14px; color: var(--on-ink-dim); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+nav button:hover { color: var(--on-ink); }
+nav button.on { color: var(--on-ink); border-color: var(--accent); font-weight: 600; }
+
+main { max-width: 1120px; margin: 0 auto; padding: 18px 24px 48px; }
+
+/* settings sentence */
+.settings { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-md); margin: 0 0 14px; }
+.settings > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--text-secondary); }
+.settings > summary::-webkit-details-marker { display: none; }
+.settings > summary b { color: var(--text-primary); font-weight: 600; }
+.settings > summary .change { margin-left: auto; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.settings[open] > summary .change::after { content: " ▲"; font-size: 10px; }
+.settings > .controls { padding: 4px 16px 14px; margin: 0; border-top: 1px solid var(--border); padding-top: 14px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: end; margin-bottom: 16px; }
+.controls label { display: flex; flex-direction: column; font-size: 12.5px; color: var(--text-secondary); gap: 4px; }
+select, input { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-1); color: var(--text-primary); min-height: 36px; }
+input[type=number] { width: 110px; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 18px; min-height: 36px; border-radius: var(--r-sm); border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: .5; cursor: default; }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
-.card h2 { margin: 0 0 10px; font-size: 15px; }
+
+/* strategy switch */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--surface-1); }
+.seg button { font: inherit; font-size: 14px; border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--text-secondary); border-right: 1px solid var(--border); min-height: 36px; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.seg button small { display: block; font-size: 11px; opacity: .75; font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; margin-bottom: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.tile { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-.tile .k { font-size: 12px; color: var(--text-secondary); }
-.tile .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.tile { padding: 10px 14px; border-right: 1px solid var(--border); background: var(--surface-2); }
+.tile:last-child { border-right: 0; }
+.tile .k { font-size: 12.5px; color: var(--text-secondary); }
+.tile .v { font-family: var(--font-c); font-size: 24px; font-weight: 600; line-height: 1.2; }
 .tile .s { font-size: 12px; color: var(--text-muted); }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; border: 1px solid var(--border); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 999px; font-weight: 600; font-size: 13px; border: 1px solid var(--border); background: var(--surface-1); }
 .pos { color: var(--good-text); } .neg { color: var(--critical-text); }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
-th { color: var(--text-secondary); font-weight: 600; font-size: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); font-size: 13.5px; vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12.5px; border-bottom-color: var(--text-muted); }
 td.n, th.n { text-align: right; }
-tr.pickrow td { background: var(--chip); }
+tr.pickrow td { background: var(--accent-soft); }
+.srow { cursor: pointer; }
+.srow:hover td, .srow:focus td { background: var(--surface-2); }
+.slrow td:first-child b { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .muted { color: var(--text-muted); }
-.why { color: var(--text-secondary); font-size: 12px; }
+.why { color: var(--text-secondary); font-size: 12.5px; }
 .plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
 .plan div { border-left: 3px solid var(--border); padding: 2px 10px; }
-.plan .k { font-size: 12px; color: var(--text-secondary); }
-.plan .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan .k { font-size: 12.5px; color: var(--text-secondary); }
+.plan .v { font-size: 18px; font-weight: 600; }
 .bar { height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; margin-top: 8px; }
 .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
-.note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+.note { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; max-width: 78ch; }
+.note b { color: var(--text-secondary); }
 .err { color: var(--critical-text); font-weight: 600; }
-svg text { font: 11px system-ui, sans-serif; fill: var(--text-secondary); }
-.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; font-variant-numeric: tabular-nums; }
-.hidden { display: none; }
-.alertbtn { margin-left: auto; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); font-weight: 600; }
-.alertbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.alertbtn + .status { margin-left: 16px; }
-#toasts { position: fixed; top: 74px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 20; max-width: 380px; }
-.toast { background: var(--surface-1); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: 8px; padding: 10px 14px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 13px; }
+svg text { font: 11px var(--font); fill: var(--text-secondary); }
+.tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 6px 9px; font-size: 12px; box-shadow: 0 6px 18px rgba(10,20,40,.16); display: none; z-index: 10; }
+.hidden { display: none !important; }
+#toasts { position: fixed; top: 70px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 20; max-width: 380px; }
+.toast { background: var(--surface-1); border: 1px solid var(--border); border-left: 5px solid var(--accent); border-radius: var(--r-sm); padding: 10px 14px; box-shadow: 0 8px 24px rgba(10,20,40,.2); font-size: 13px; }
 .toast b { display: block; font-size: 14px; margin-bottom: 2px; }
 .toast.good { border-left-color: var(--good); } .toast.bad { border-left-color: var(--critical); } .toast.warn { border-left-color: var(--warning); }
 .toast button { float: right; border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; }
-#watchline { font-size: 12px; color: var(--text-secondary); margin: -6px 0 12px; }
-.derived { font-size: 12px; color: var(--text-secondary); padding: 0 4px 6px; max-width: 360px; }
+#watchline { font-size: 13px; color: var(--text-secondary); margin: -4px 0 12px; }
+.derived { font-size: 12.5px; color: var(--text-secondary); padding: 0 4px 6px; max-width: 380px; }
 .derived b { color: var(--text-primary); }
-.tokenbox { max-width: 1180px; margin: 10px auto 0; padding: 0 24px; font-size: 13px; }
+.xgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+@media (max-width: 760px) { .xgrid { grid-template-columns: 1fr; } }
+.xbox { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px 14px; font-size: 13.5px; background: var(--surface-2); }
+.xbox h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.odds { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 8px 0; gap: 2px; }
+.odds i { display: block; }
+.chip { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: var(--chip); margin: 1px 3px 1px 0; color: var(--text-secondary); }
+.news a { color: var(--text-primary); text-decoration: none; } .news a:hover { text-decoration: underline; }
+.news li { margin-bottom: 8px; } .news ul { padding-left: 16px; margin: 4px 0; }
+.rk td { padding: 4px 6px; border: 0; } .ok { color: var(--good); } .bad { color: var(--critical); }
+.tokenbox { max-width: 1120px; margin: 12px auto 0; padding: 0 24px; font-size: 13px; }
 details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+
+/* the trade ticket and its price ladder */
+.ticket { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(300px, 1.25fr); gap: 22px; align-items: start; margin: 6px 0 4px; }
+@media (max-width: 760px) { .ticket { grid-template-columns: 1fr; } }
+.side { font-family: var(--font-c); font-weight: 700; font-size: 40px; line-height: 1.02; letter-spacing: -.01em; margin: 2px 0 6px; }
+.side .sym { display: block; color: var(--text-primary); }
+.side.buy .act { color: var(--good-text); } .side.sell .act { color: var(--critical-text); }
+.qty { font-size: 15px; color: var(--text-secondary); margin-bottom: 10px; }
+.qty b { color: var(--text-primary); font-size: 17px; }
+.pnl { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; margin-top: 10px; }
+.pnl > div { padding: 8px 12px; background: var(--surface-2); }
+.pnl > div + div { border-left: 1px solid var(--border); }
+.pnl .k { font-size: 12px; color: var(--text-secondary); }
+.pnl .v { font-family: var(--font-c); font-size: 21px; font-weight: 600; }
+.ladder { position: relative; height: 230px; margin: 4px 0; }
+.ladder .spine { position: absolute; left: 96px; top: 0; bottom: 0; width: 6px; border-radius: 3px; background: var(--grid); }
+.ladder .zone { position: absolute; left: 96px; width: 6px; border-radius: 3px; }
+.ladder .zone.rw { background: var(--good); } .ladder .zone.rk { background: var(--critical); }
+.rung { position: absolute; left: 0; right: 0; display: flex; align-items: center; transform: translateY(-50%); gap: 0; }
+.rung .lab { width: 86px; text-align: right; font-size: 12.5px; color: var(--text-secondary); padding-right: 8px; }
+.rung .tick { width: 22px; height: 2px; margin-left: 4px; background: var(--level); }
+.rung .px { font-family: var(--font-c); font-size: 22px; font-weight: 600; padding-left: 10px; line-height: 1.1; }
+.rung .sub { font-size: 12px; color: var(--text-muted); padding-left: 10px; }
+.rung.t .tick { background: var(--good); } .rung.t .px { color: var(--good-text); }
+.rung.s .tick { background: var(--critical); } .rung.s .px { color: var(--critical-text); }
+.rung.e .tick { background: var(--text-primary); height: 3px; }
+.rung.now .lab { color: var(--accent); font-weight: 600; }
+.rung.now .tick { background: var(--accent); height: 0; border-top: 2px dashed var(--accent); }
+.rung.now .px { font-size: 15px; color: var(--accent); }
+.state { display: inline-block; padding: 3px 11px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.state.wait { background: var(--warning-soft); color: var(--warning); }
+.state.open { background: var(--accent-soft); color: var(--accent); }
+.state.won { background: var(--good-soft); color: var(--good-text); }
+.state.lost { background: var(--critical-soft); color: var(--critical-text); }
+@media (max-width: 600px) {
+  header, nav { padding-left: 14px; padding-right: 14px; }
+  main { padding: 14px 12px 40px; }
+  .status { width: 100%; text-align: left; margin-left: 0 !important; }
+  .side { font-size: 34px; }
+  .whycol { display: none; }
+  .card { padding: 14px; }
+  th, td { padding: 7px 5px; font-size: 13px; }
+}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <header>
-  <div class="brand">Money<small>First-hour momentum · NSE intraday · paper trading</small></div>
+  <div class="brand">Money<small>NSE intraday picks for paper trading</small></div>
+  <button class="btn alertbtn hidden" id="installbtn" title="Add Money to your home screen">Install app</button>
   <button class="btn alertbtn" id="alertbtn" title="Notifications and sound for the day's pick">🔔 Alerts off</button>
   <div class="status" id="status">Loading market status…</div>
 </header>
@@ -95,30 +200,35 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
 <nav>
   <button class="on" data-tab="today">Today's pick</button>
   <button data-tab="calc">Trade calculator</button>
+  <button data-tab="scan">Scanner</button>
   <button data-tab="backtest">Accuracy &amp; backtest</button>
   <button data-tab="how">How it works</button>
 </nav>
-<details class="tokenbox" id="tokenbox"><summary>⚙ Upstox token (optional: live tick price for alerts)</summary>
-  <div class="row" style="gap:8px;align-items:center;margin-top:8px">
-    <input type="password" id="tokin" placeholder="Paste your Upstox Analytics Token" autocomplete="off" style="flex:1;min-width:240px">
-    <button class="btn" id="toksave">Save</button><button class="btn" id="tokdel">Remove</button>
-  </div>
-  <div id="tokmsg" class="derived" style="max-width:none;padding-top:6px"></div>
-  <div class="derived" style="max-width:none">Saved only on this Mac (settings.json in the Money folder). Read-only: it can't place orders. Candles work without it.</div>
-</details>
+
 <main>
+  <div class="controls" style="margin-bottom:12px">
+    <div class="seg" id="seg" role="group" aria-label="Strategy">
+      <button data-v="firsthour" class="on">First hour<small>9:15–10:15</small></button>
+      <button data-v="hour">Hour trend<small>11:15–12:15, experimental</small></button>
+      <button data-v="hournow">Latest hour<small>up to now, experimental</small></button>
+    </div>
+    <span class="why" style="max-width:520px">Overfitting check: on a year these rules never saw, the first-hour pick roughly broke even and the hour trend lost money. Paper-trade only. <a href="#" id="howlink">See the numbers</a></span>
+    <label id="hourendbox" class="hidden">Hour ending (blank = now)<input type="time" id="hourend" step="300" min="10:15" max="14:15" style="width:120px"></label>
+  </div>
+  <details class="settings" id="settings">
+    <summary><span id="setsum">Your settings</span><span class="change">Change</span></summary>
   <div class="controls">
     <label>Stock list<select id="list"><option value="nifty50">NIFTY 50</option><option value="nifty100" selected>NIFTY 100</option><option value="nifty200">NIFTY 200</option><option value="nifty500">NIFTY 500 (slow)</option><option value="fno">F&amp;O stocks (~218)</option></select></label>
-    <label>Strategy<select id="strategy"><option value="firsthour" selected>First hour (9:15–10:15)</option><option value="hour">Hour trend (11:15–12:15, tested)</option><option value="hournow">Hour trend: up to now (latest hour)</option></select></label>
-    <label id="hourendbox" class="hidden">Hour ending (blank = now)<input type="time" id="hourend" step="300" min="10:15" max="14:15" style="width:110px"></label>
+    <label class="sr">Strategy<select id="strategy"><option value="firsthour" selected>First hour (9:15–10:15)</option><option value="hour">Hour trend (11:15–12:15, experimental)</option><option value="hournow">Hour trend: up to now (latest hour)</option></select></label>
     <label>Mode<select id="mode"><option value="standard" selected>Standard</option><option value="high">High accuracy (fewer trades)</option><option value="original">Original rules</option></select></label>
     <label>Budget ₹<input type="number" id="budget" value="50000" step="1000"></label>
-    <label>Move measured<select id="basis"><option value="prev_close" selected>From yesterday's close (tested)</option><option value="open">Within the first hour, 9:15–10:15</option></select></label>
+    <label>Move measured<select id="basis"><option value="prev_close" selected>From yesterday's close (default)</option><option value="open">Within the first hour, 9:15–10:15</option></select></label>
     <label>Move %<span style="display:flex;gap:4px;align-items:center"><input type="number" id="mmin" value="1" step="0.25" min="0.25" style="width:62px"> to <input type="number" id="mmax" value="2" step="0.25" min="0.5" style="width:62px"></span></label>
     <label>Desired profit / trade ₹<input type="number" id="profit" value="1000" step="100" min="100"></label>
     <label>Risk : Reward<select id="rr"><option value="1">1 : 1</option><option value="1.5">1 : 1.5</option><option value="2" selected>1 : 2</option><option value="2.5">1 : 2.5</option><option value="3">1 : 3</option></select></label>
     <div class="derived" id="derived"></div>
   </div>
+  </details>
 
   <section id="tab-today">
     <div class="controls">
@@ -142,6 +252,16 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
     <div id="calcout"></div>
   </section>
 
+  <section id="tab-scan" class="hidden">
+    <div class="controls">
+      <label>Stocks<select id="slist"><option value="nifty500" selected>NIFTY 500</option><option value="nifty200">NIFTY 200</option><option value="nifty100">NIFTY 100</option><option value="nifty50">NIFTY 50</option></select></label>
+      <label>Setup<select id="sfilter"><option value="">All setups</option></select></label>
+      <button class="btn" id="sgo">Run scan</button>
+      <span class="muted">Daily closes. Best before 9:15 AM or after 3:30 PM, when the day's close is final.</span>
+    </div>
+    <div id="scanout"></div>
+  </section>
+
   <section id="tab-backtest" class="hidden">
     <div class="controls">
       <label>Period<select id="period"><option value="year" selected>12 months (1-hour bars)</option><option value="60d">40 days (5-minute bars)</option></select></label>
@@ -149,10 +269,31 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
       <span class="muted">First run downloads the data (about a minute for NIFTY 100).</span>
     </div>
     <div id="prog2" class="card hidden"><div id="progmsg2">Starting…</div><div class="bar"><i id="progbar2"></i></div></div>
+    <p class="note" style="margin-top:-4px"><b>Read with care:</b> this backtest covers the months the settings were tuned on, so it looks better than the rules really are. The year before, the first-hour pick roughly broke even. See How it works → Overfitting check.</p>
     <div id="btout"></div>
   </section>
 
   <section id="tab-how" class="hidden">
+    <div class="card" id="overfit" style="border-left:4px solid var(--warning)">
+      <h2>Overfitting check (November 2026)</h2>
+      <p style="max-width:78ch">Money's settings were chosen on one year of data (November 2025 to November 2026). A fair test is a year the rules never saw, so both strategies were replayed on December 2024 to November 2025 with the same settings, NIFTY 100 stocks, 1-hour candles and Zerodha charges.</p>
+      <table style="max-width:820px">
+        <tr><th>Strategy</th><th>Year</th><th class="n">Trades</th><th class="n">Wins</th><th class="n">Profit factor</th><th class="n">Net</th><th class="n">With 0.03% slippage</th></tr>
+        <tr><td rowspan="2"><b>First hour</b></td><td>Tuned on</td><td class="n">75</td><td class="n">54.7%</td><td class="n">2.10</td><td class="n pos">+₹6,555</td><td class="n pos">+₹5,071</td></tr>
+        <tr><td><b>Never seen</b></td><td class="n">59</td><td class="n">44.1%</td><td class="n">1.06</td><td class="n pos">+₹316</td><td class="n neg">−₹886</td></tr>
+        <tr><td rowspan="2"><b>Hour trend</b></td><td>Tuned on</td><td class="n">63</td><td class="n">54.0%</td><td class="n">1.97</td><td class="n pos">+₹3,671</td><td class="n pos">+₹2,323</td></tr>
+        <tr><td><b>Never seen</b></td><td class="n">55</td><td class="n">41.8%</td><td class="n">0.76</td><td class="n neg">−₹1,329</td><td class="n neg">−₹2,507</td></tr>
+      </table>
+      <ul style="max-width:78ch">
+        <li><b>Yes, the strategies are overfitted.</b> Most of the edge seen in the tuning year disappears on new data. The first-hour pick is close to break-even; the hour trend loses.</li>
+        <li><b>The chart score does not help on new data.</b> Taking a random stock from the same shortlist made about +₹450 on the unseen year, a little more than the scored pick (+₹316).</li>
+        <li><b>Small cost changes flip the result.</b> Allowing 0.03% for real fills on each order turns the first-hour result into a loss.</li>
+        <li><b>The results swing by quarter.</b> First hour, unseen year: +₹1,717 in Jan–Mar 2025, −₹1,044 in Jul–Sep 2025.</li>
+        <li><b>The real past was probably worse.</b> The test uses today's NIFTY 100 list, so it never includes stocks that dropped out of the index.</li>
+        <li>The 40-day 5-minute results are inside the tuning year, so they are not an independent check.</li>
+      </ul>
+      <p class="note">What this means: treat every pick as a paper trade for learning. Money does not have a proven edge.</p>
+    </div>
     <div class="card">
       <h2>The method</h2>
       <ol>
@@ -167,15 +308,23 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
       <p>You set the <b>desired profit per trade</b> and the <b>risk : reward</b> ratio (1 : 2 by default). Money fetches the stop-loss from the chart (the first-hour midpoint), sets the target at 2× the risk (for 1 : 2) away from the entry, and works out the quantity that makes your desired profit at the target. The most you can lose at the stop is the desired profit ÷ 2 (₹1,000 at 1 : 2 risks ₹500). The Trade calculator tab does the same for any NSE stock you type.</p>
       <h2>Alerts</h2>
       <h3>Hour trend (Strategy → Hour trend)</h3>
-      <p>A second trade after the first hour. At <b>12:15 PM</b> Money reads the <b>11:15 AM to 12:15 PM</b> hour: NIFTY must be at least ±0.25% on yesterday <b>and</b> have moved the same way during that hour (up: buys only, down: short sells only, otherwise no trade). It shortlists stocks 1% to 3% on yesterday whose 11:15–12:15 hour also moved that way, needs a chart score of 80+, and picks the best. Entry on a 5-minute close beyond that hour's high (buy) or low (short), stop at the hour's midpoint, target 1:2, stop to entry at +1R, out by 3:10 PM. Tested: 12 months of 1-hour bars, 63 trades, 54% wins, profit factor 1.97, +₹3,671 (profitable in both the tuning months and the 4 unseen months); last 40 days on 5-minute bars, 20 trades, 65% wins, +₹2,486. The 10:15–11:15 and 12:15–1:15 hours did not hold up, so Money uses only 11:15–12:15. It can run on the same day as the first-hour trade (both together over 12 months: +₹10,226).</p>
+      <p>A second trade after the first hour. At <b>12:15 PM</b> Money reads the <b>11:15 AM to 12:15 PM</b> hour: NIFTY must be at least ±0.25% on yesterday <b>and</b> have moved the same way during that hour (up: buys only, down: short sells only, otherwise no trade). It shortlists stocks 1% to 3% on yesterday whose 11:15–12:15 hour also moved that way, needs a chart score of 80+, and picks the best. Entry on a 5-minute close beyond that hour's high (buy) or low (short), stop at the hour's midpoint, target 1:2, stop to entry at +1R, out by 3:10 PM. Experimental: profitable on the year it was tuned on (63 trades, +₹3,671) but it lost money on the year before (55 trades, −₹1,329), and the other hours lost too. See the overfitting check above.</p>
       <p>Click <b>🔔 Alerts</b> (top right) and allow notifications. While the Money page stays open on a trading day it watches by itself: a notice at 9:10, the pick (or "no trade") after 10:15, <b>ENTRY</b> with the quantity, stop-loss and target to place, <b>+1R</b> (move the stop to the entry), <b>TARGET HIT</b> or <b>STOP HIT</b>, "no entry" at 2:30 PM and <b>CLOSE NOW</b> at 3:05 PM. Each alert comes once, with a sound, a banner and a Mac notification. Prices are free Yahoo data, a few minutes delayed: your Zerodha orders are what actually protect you.</p>
       <h2>Size and charges</h2>
       <p>Shares = the smallest of: (desired profit ÷ reward multiple) ÷ risk per share, 75% of the budget, and the budget less a 10% cash buffer. Charges are Zerodha's equity intraday charges: brokerage ₹20 or 0.03% per order, STT 0.025% on the sell, exchange and SEBI fees, stamp duty and GST.</p>
       <h2>Honest limits</h2>
-      <p>Free Yahoo Finance data: delayed by a few minutes and unofficial. 5-minute data covers the last 60 days; the 12-month test uses 1-hour bars, which delay the entry by up to an hour. Results on the past are not a promise. Most people who day trade lose money. Money never places orders: paper-trade first. Not financial advice.</p>
+      <p>Data comes from Upstox's free market API (Yahoo Finance as a fallback); it is unofficial and can lag by a minute or two. 5-minute data covers the last 60 days; the 12-month test uses 1-hour bars, which delay the entry by up to an hour. Results on the past are not a promise. Most people who day trade lose money. Money never places orders: paper-trade first. Not financial advice.</p>
     </div>
   </section>
 </main>
+<details class="tokenbox" style="margin-bottom:28px" id="tokenbox"><summary>⚙ Upstox token (optional: live tick price for alerts)</summary>
+  <div class="row" style="gap:8px;align-items:center;margin-top:8px">
+    <input type="password" id="tokin" placeholder="Paste your Upstox Analytics Token" autocomplete="off" style="flex:1;min-width:240px">
+    <button class="btn" id="toksave">Save</button><button class="btn" id="tokdel">Remove</button>
+  </div>
+  <div id="tokmsg" class="derived" style="max-width:none;padding-top:6px"></div>
+  <div class="derived" style="max-width:none">Saved only on this Mac (settings.json in the Money folder). Read-only: it can't place orders. Candles work without it.</div>
+</details>
 <div class="tip" id="tip"></div>
 <script>
 const $ = s => document.querySelector(s);
@@ -188,7 +337,7 @@ function hideTip() { tip.style.display = "none"; }
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["today", "calc", "backtest", "how"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
+  ["today", "calc", "scan", "backtest", "how"].forEach(t => $("#tab-" + t).classList.toggle("hidden", t !== b.dataset.tab));
 });
 
 async function status() {
@@ -213,6 +362,8 @@ async function status() {
 status(); setInterval(status, 60000);
 
 function tokShow(t) {
+  if (t.cloud) { $("#tokmsg").innerHTML = t.set ? (t.ok ? `✓ Token works · NIFTY 50 live ${rupee(t.nifty)}` : "✗ Upstox rejected the token set on Render.") :
+    "On the cloud copy, set UPSTOX_TOKEN in Render's environment settings: a token saved here is lost when Render restarts the app."; return; }
   $("#tokmsg").innerHTML = !t.set ? "No token saved: candles from Upstox's free API, last price from the latest 5-minute candle." :
     t.ok ? `✓ Token works · NIFTY 50 live ${rupee(t.nifty)}` : "✗ Token saved but Upstox rejected it: generate a new one and paste it again.";
 }
@@ -231,6 +382,19 @@ function derived() {
   $("#derived").innerHTML = `Risk ₹1 to make ₹${rr} · max loss per trade <b>${rupee(g / rr)}</b><br>Quantity, stop-loss and target are set for you to make about <b>${rupee(g)}</b>`;
 }
 ["#profit", "#rr"].forEach(s => $(s).addEventListener("input", derived)); derived();
+function setSum() {
+  const n = x => "₹" + (+x || 0).toLocaleString("en-IN");
+  $("#setsum").innerHTML = `<b>${n($("#budget").value)}</b> budget, aiming for <b>${n($("#profit").value)}</b> a trade at <b>1 : ${$("#rr").value}</b>, ` +
+    `<b>${esc($("#list").selectedOptions[0].text)}</b>, ${esc($("#mode").selectedOptions[0].text.toLowerCase())} mode`;
+}
+["#budget", "#profit", "#rr", "#list", "#mode"].forEach(s => { $(s).addEventListener("input", setSum); $(s).addEventListener("change", setSum); }); setSum();
+$("#howlink").onclick = e => { e.preventDefault(); document.querySelector('nav button[data-tab="how"]').click(); $("#overfit").scrollIntoView(); };
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => {
+  $("#strategy").value = b.dataset.v;
+  $("#strategy").dispatchEvent(new Event("change"));
+});
+$("#strategy").addEventListener("change", () =>
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.v === $("#strategy").value)));
 $("#basis").addEventListener("change", () => {
   if ($("#basis").value === "open") { $("#mmin").value = 1.5; $("#mmax").value = 2;
     toast("First-hour-only rule", "Stocks that moved 1.5–2% from 9:15 to 10:15. In testing this lost money (12 months −₹1,387; last 40 days −₹2,095). Paper-trade it before trusting it.", "warn"); }
@@ -277,28 +441,140 @@ $("#cgo").onclick = async () => {
   $("#cgo").disabled = false;
 };
 $("#csym").addEventListener("keydown", e => { if (e.key === "Enter") $("#cgo").click(); });
+// The trade ticket: side and quantity on the left, a price ladder on the right with the stop, entry and
+// target at their real distances apart (red = what you risk, green = what you aim for) and the last price.
+function ticket(t) {
+  const buy = t.side === "buy", lv = [t.target, t.entry, t.stop].concat(t.last ? [t.last] : []);
+  let hi = Math.max(...lv), lo = Math.min(...lv); const pad = (hi - lo) * 0.08 || 1; hi += pad; lo -= pad;
+  const y = v => (100 * (hi - v) / (hi - lo)).toFixed(2) + "%";
+  // stop and target are always at least 1R apart, so with the padding above the three rungs never touch
+  const span = (a, b, cls) => `<div class="zone ${cls}" style="top:${y(Math.max(a, b))};height:calc(${y(Math.min(a, b))} - ${y(Math.max(a, b))})"></div>`;
+  const rung = (cls, lab, v, sub) => `<div class="rung ${cls}" style="top:${y(v)}"><span class="lab">${lab}</span><span class="tick"></span><span><div class="px">${rupee(v)}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</span></div>`;
+  // keep the "now" label from sitting on top of another rung
+  const near = t.last && [t.target, t.entry, t.stop].some(v => Math.abs(v - t.last) / (hi - lo) < 0.16);
+  if (near && t.last !== t.entry) t.entryNote = (t.entryNote ? t.entryNote + " · " : "") + "now " + rupee(t.last);
+  return `<div class="ticket">
+    <div>
+      ${t.state ? `<span class="state ${t.state[0]}">${esc(t.state[1])}</span>` : ""}
+      <div class="side ${buy ? "buy" : "sell"}"><span class="act">${buy ? "Buy" : "Short sell"}</span><span class="sym">${esc(t.symbol)}</span></div>
+      ${t.name ? `<div class="why" style="margin:-2px 0 8px">${esc(t.name)}</div>` : ""}
+      <div class="qty"><b>${t.qty || "–"}</b> shares${t.qty ? ` · ${rupee(t.qty * t.entry)} of stock` : ""}</div>
+      <div class="why">${t.how || ""}</div>
+      <div class="pnl"><div><div class="k">If the target hits</div><div class="v pos">${rupee(t.profit, true)}</div></div>
+        <div><div class="k">If the stop hits</div><div class="v neg">${rupee(-Math.abs(t.loss))}</div></div></div>
+      ${t.extra || ""}
+    </div>
+    <div class="ladder" role="img" aria-label="Target ${rupee(t.target)}, entry ${rupee(t.entry)}, stop ${rupee(t.stop)}${t.last ? ", last " + rupee(t.last) : ""}">
+      <div class="spine"></div>${span(t.entry, t.target, "rw")}${span(t.entry, t.stop, "rk")}
+      ${rung("t", "Target", t.target, t.targetNote)}${rung("e", t.entryLabel || "Entry", t.entry, t.entryNote)}${rung("s", "Stop-loss", t.stop, t.stopNote)}
+      ${t.last && !near ? rung("now", "Now", t.last, "") : ""}
+    </div>
+  </div>`;
+}
+
 function renderCalc(c) {
   const buy = c.side === "buy", p = c.params;
-  let h = `<div class="card"><h2>${buy ? "BUY" : "SHORT SELL"} ${esc(c.symbol)} · ${esc(c.date)}</h2>
+  let h = `<div class="card"><h2>Levels for ${esc(c.date)}</h2>
     ${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}
     <div class="why">Side: ${esc(c.side_from)} · first hour ${rupee(c.fh_low)} to ${rupee(c.fh_high)} · last ${rupee(c.last)} · chart score ${c.score}/100</div>
-    <div class="plan">
-      <div><div class="k">Quantity</div><div class="v">${c.qty} shares</div><div class="why">${rupee(c.qty * c.entry)} at ${rupee(c.entry)}</div></div>
-      <div><div class="k">Entry ${c.entered ? "(triggered " + esc(c.entry_time) + ")" : "trigger"}</div><div class="v">${rupee(c.entered ? c.entry : c.trigger)}</div><div class="why">${c.entered ? "first 5-min close beyond the level" : "when a 5-min candle closes " + (buy ? "above" : "below")}</div></div>
-      <div><div class="k">Stop-loss</div><div class="v neg">${rupee(c.stop)}</div><div class="why">first-hour midpoint · ${rupee(c.risk_per_share)} a share</div></div>
-      <div><div class="k">Target (1 : ${p.r})</div><div class="v pos">${rupee(c.target)}</div><div class="why">${p.r}× the risk · or out by 3:10 PM</div></div>
-      <div><div class="k">Profit at target</div><div class="v pos">${rupee(c.profit_at_target, true)}</div><div class="why">desired ${rupee(p.profit_goal)} · charges about ${rupee(c.charges)}</div></div>
-      <div><div class="k">Loss at stop</div><div class="v neg">${rupee(-c.loss_at_stop)}</div><div class="why">desired profit ÷ ${p.r}</div></div>
-    </div>
+    ${ticket({symbol: c.symbol, side: c.side, qty: c.qty, entry: c.entered ? c.entry : c.trigger, stop: c.stop, target: c.target,
+      last: c.last, profit: c.profit_at_target, loss: c.loss_at_stop,
+      state: c.outcome && c.outcome.exit ? (c.outcome.r > 0 ? ["won", "Closed in profit"] : ["lost", "Closed: " + c.outcome.exit]) :
+             c.entered ? ["open", "Entered " + c.entry_time] : ["wait", "Waiting for the entry"],
+      entryLabel: c.entered ? "Entry" : "Enter at", entryNote: c.entered ? "filled " + esc(c.entry_time) : "5-min close " + (buy ? "above" : "below"),
+      targetNote: "1 : " + p.r + " · or out by 3:10 PM", stopNote: rupee(c.risk_per_share) + " a share",
+      how: "Charges about " + rupee(c.charges) + ". Desired profit " + rupee(p.profit_goal) + "."})}
     ${c.capped ? `<div class="note"><b>Note:</b> ${c.qty_wanted} shares would make your ${rupee(p.profit_goal)}, but your budget (${rupee(p.budget)}: 75% per trade, 10% kept as cash) allows ${c.qty}. Raise the budget or lower the desired profit.</div>` : ""}
     ${!c.fits_rules ? `<div class="note"><b>Heads up:</b> this stock is not a Money pick today (it needs a ${p.min_move}–${p.max_move}% first-hour move with the market and a score of ${p.min_score}+). The levels are calculated the same way, but the tested edge applies to Money's own picks.</div>` : ""}
     ${c.outcome && c.outcome.exit ? `<div class="note">What happened: ${esc(c.outcome.exit)} at ${esc(c.outcome.exit_time)}, ${rupee(c.outcome.exit_price)} (${c.outcome.r >= 0 ? "+" : ""}${c.outcome.r}R).</div>` : ""}
     <div id="cchart"></div>
+    ${c.risk ? riskBox(c.risk) : ""}
+    <div class="xgrid" id="cextras"></div>
     <div class="note">Paper trade. In Zerodha: an intraday (MIS) ${buy ? "buy" : "short sell"} of ${c.qty}, then a stop-loss order at ${rupee(c.stop)} and a target (limit) order at ${rupee(c.target)}; cancel the other when one fills.</div></div>`;
   $("#calcout").innerHTML = h;
   if (c.bars.length) priceChart($("#cchart"), {symbol: c.symbol, bars: c.bars, plan: {trigger: c.trigger, stop: c.stop, target: c.target}, win: winOf(c.window || 0),
     outcome: c.entered ? {entered: true, entry: c.entry, entry_time: c.entry_time, stop: c.stop, target: c.target,
       exit_price: c.outcome.exit_price, exit_time: c.outcome.exit_time} : {entered: false}});
+  loadExtras($("#cextras"), {symbol: c.symbol, side: c.side, entry: c.entered ? c.entry : c.trigger, stop: c.stop,
+    target: c.target, from: c.entered ? c.entry_time : winOf(c.window || 0)[1]});
+}
+
+function to24(t) {           // "11:00 AM" -> "11:00"; "14:05" stays
+  const m = String(t || "").match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+  if (!m) return "";
+  let h = +m[1]; if (m[3]) { if (/pm/i.test(m[3]) && h < 12) h += 12; if (/am/i.test(m[3]) && h === 12) h = 0; }
+  return String(h).padStart(2, "0") + ":" + m[2];
+}
+function riskBox(k) {
+  const col = k.verdict === "PASS" ? "ok" : k.verdict === "BLOCK" ? "bad" : "";
+  return `<div class="xbox" style="margin-top:12px"><h3>Risk check: <span class="${col}">${k.verdict}</span> <span class="muted" style="font-weight:400">${esc(k.why)}</span></h3>
+    <table class="rk">${k.checks.map(x => `<tr><td class="${x.ok ? "ok" : "bad"}">${x.ok ? "✓" : "✗"}</td><td>${esc(x.check)}</td><td class="muted">${esc(x.detail)}</td></tr>`).join("")}</table>
+    <div class="muted">WAIT = the trade itself is fine, but now is not the time to enter it. BLOCK = fix the trade first.</div></div>`;
+}
+async function loadExtras(el, t) {
+  if (!el) return;
+  el.innerHTML = `<div class="xbox" id="tmbox"><h3>Time Machine</h3><span class="muted">Replaying the rest of the day 10,000 times…</span></div>
+    <div class="xbox news" id="nbox"><h3>News · last 2 days</h3><span class="muted">Loading headlines…</span></div>`;
+  const tm = el.querySelector("#tmbox"), nb = el.querySelector("#nbox");
+  const qs2 = new URLSearchParams({symbol: t.symbol, side: t.side, entry: t.entry, stop: t.stop, target: t.target, from: to24(t.from)});
+  fetch("/api/timemachine?" + qs2).then(r => r.json()).then(m => {
+    if (m.error) { tm.innerHTML = `<h3>Time Machine</h3><span class="muted">${esc(m.error)}</span>`; return; }
+    const w = x => (100 * x).toFixed(1) + "%";
+    tm.innerHTML = `<h3>Time Machine · ${m.replays.toLocaleString("en-IN")} replays from ${esc(m.from)}</h3>
+      <div class="odds" title="target first / neither / stop first"><i style="width:${w(m.p_target)};background:var(--good)"></i><i style="width:${w(m.p_neither)};background:var(--grid)"></i><i style="width:${w(m.p_stop)};background:var(--critical)"></i></div>
+      <div><span class="ok">Target first ${w(m.p_target)}</span> · <span class="muted">neither by ${esc(m.flat_by)} ${w(m.p_neither)}</span> · <span class="bad">stop first ${w(m.p_stop)}</span></div>
+      <div style="margin-top:6px">${esc(m.verdict)}</div>
+      ${(m.notes || []).map(n => `<div class="muted">${esc(n)}</div>`).join("")}
+      <div class="muted" style="margin-top:4px">From ${esc(t.symbol)}'s own 5-minute bars, last ${m.sessions} sessions. Odds, not a promise.</div>`;
+  }).catch(() => tm.innerHTML = `<h3>Time Machine</h3><span class="muted">Could not run the replays.</span>`);
+  fetch("/api/news?symbol=" + encodeURIComponent(t.symbol)).then(r => r.json()).then(n => {
+    if (n.error) { nb.innerHTML = `<h3>News</h3><span class="muted">${esc(n.error)}</span>`; return; }
+    nb.innerHTML = `<h3>News · ${esc(n.company || n.symbol)} · last 2 days</h3>` + (n.items.length ?
+      `<ul>${n.items.slice(0, 6).map(i => `<li><a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+        <div class="muted">${esc(i.source)} · ${esc(i.time)} ${i.tags.map(g => `<span class="chip">${esc(g)}</span>`).join("")}</div></li>`).join("")}</ul>` :
+      `<span class="muted">No headlines in the last 2 days.</span>`) + `<div class="muted">Google News India. Check big news (results, deals, SEBI) before entering.</div>`;
+  }).catch(() => nb.innerHTML = `<h3>News</h3><span class="muted">Could not load headlines.</span>`);
+}
+
+// open one stock in the Trade calculator with the same strategy and date
+function openInCalc(sym, side, date) {
+  $("#csym").value = sym;
+  if ($("#cside") && side) $("#cside").value = side;
+  if ($("#cdate")) $("#cdate").value = date || "";
+  document.querySelector('nav button[data-tab="calc"]').click();
+  window.scrollTo(0, 0);
+  $("#cgo").click();
+}
+
+// ---- Scanner tab
+let SCAN = null;
+$("#sgo").onclick = async () => {
+  $("#sgo").disabled = true;
+  $("#scanout").innerHTML = `<div class="card">Scanning ${esc($("#slist").selectedOptions[0].text)} (about 15 seconds for NIFTY 500)…</div>`;
+  try {
+    const r = await fetch("/api/scan?list=" + $("#slist").value); SCAN = await r.json();
+    if (SCAN.error) throw new Error(SCAN.error);
+    $("#sfilter").innerHTML = `<option value="">All setups (${SCAN.rows.length})</option>` +
+      Object.entries(SCAN.labels).map(([k, v]) => `<option value="${k}">${esc(v)} (${SCAN.counts[k]})</option>`).join("");
+    renderScan();
+  } catch (e) { $("#scanout").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  $("#sgo").disabled = false;
+};
+$("#sfilter").onchange = () => SCAN && renderScan();
+function renderScan() {
+  const f = $("#sfilter").value, rows = SCAN.rows.filter(x => !f || x.setups.includes(f));
+  $("#scanout").innerHTML = `<div class="card"><h2>${rows.length} setups · ${esc(SCAN.list.toUpperCase())} · closes to ${esc(SCAN.as_of || "")}</h2>
+    <div class="muted" style="margin-bottom:8px">Scanned ${SCAN.with_data} of ${SCAN.scanned} stocks. Click a stock to get its levels in the Trade calculator. A setup is a reason to watch, not to buy.</div>
+    <table><tr><th>Stock</th><th class="n">Close</th><th class="n">Day</th><th class="n">RSI</th><th>Setups</th></tr>` +
+    rows.slice(0, 150).map(x => `<tr class="srow" data-s="${esc(x.symbol)}" style="cursor:pointer"><td><b>${esc(x.symbol)}</b><div class="why">${esc(x.name)}</div></td>
+      <td class="n">${rupee(x.close)}</td><td class="n ${x.change_pct >= 0 ? "pos" : "neg"}">${pct(x.change_pct)}</td><td class="n">${x.rsi ?? "–"}</td>
+      <td>${x.setups.map(k => `<span class="chip">${esc(SCAN.labels[k])}</span>`).join("")}</td></tr>`).join("") + `</table>
+    <div class="muted" style="margin-top:8px">20-day breakout: closed above every close of the last 20 days. Bull flag: up over 10% in the 10 sessions before the last 5, then 5 quiet closes within 5%. Reclaimed the 20-day average: closed under it, then above it. Oversold: RSI 14 under 30. Oversold bounce: RSI under 30 yesterday and up today.</div></div>`;
+  document.querySelectorAll(".srow").forEach(tr => tr.onclick = () => {
+    $("#csym").value = tr.dataset.s;
+    document.querySelector('nav button[data-tab="calc"]').click();
+    $("#cgo").click();
+  });
 }
 /* ---------------- alerts: browser notifications + sound + banner, while Money is open ---------------- */
 const AL = {on: false, ctx: null, timer: null, busy: false, day: null, pick: null, neutral: false};
@@ -335,7 +611,8 @@ $("#alertbtn").onclick = async () => {
   if (AL.on) {
     beep("info");
     if ("Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch (e) {} }
-    if ("Notification" in window && Notification.permission === "denied") toast("Notifications are blocked", "Allow notifications for this page in the browser's site settings. Sound and banners still work while Money is open.", "warn");
+    if (!window.isSecureContext || !("Notification" in window)) toast("Sound and banners only", "Pop-up notifications need a secure (https) address, so they are off here. Keep this page open for the sound and banners, or use the cloud address for phone alerts.", "warn");
+    else if (Notification.permission === "denied") toast("Notifications are blocked", "Allow notifications for this page in the browser's site settings. Sound and banners still work while Money is open.", "warn");
     else toast("Alerts on", "Money watches today's pick while this page stays open: entry, target, stop and the 3:10 PM exit.", "");
     watch();
   } else { clearTimeout(AL.timer); $("#watchline").textContent = ""; }
@@ -424,7 +701,7 @@ function renderToday(r) {
       <div class="tile"><div class="k">India VIX</div><div class="v">${m.vix ?? "–"}</div><div class="s">${m.vix_change_pct != null ? pct(m.vix_change_pct) + " this hour" : ""}</div></div>
       <div class="tile"><div class="k">Reading</div><div class="v" style="font-size:16px;margin-top:4px">${biasPill(m.bias)}</div></div>
     </div></div>`;
-  if (r.strategy === "hournow" && !r.tested) h += `<div class="card" style="border-left:3px solid var(--warning)"><b>Not the tested hour.</b> This reads ${w0}–${w1}. Only 11:15–12:15 held up in testing; other hours were mixed or lost money. Treat this as a paper trade.</div>`;
+  if (r.window) h += `<div class="card" style="border-left:3px solid var(--warning)"><b>Experimental.</b> This reads ${w0}–${w1}. On the year the rules were never tuned on, every hour tested lost money (hour ending 12:15: 55 trades, −₹1,329). Treat it as a paper trade.</div>`;
   if (r.note && r.window) h += `<div class="card"><h2>No trade from this hour</h2>${esc(r.note)}. Hour trend needs NIFTY at least ±0.25% on yesterday <b>and</b> moving the same way from ${w0} to ${w1}.</div>`;
   else if (r.note) h += `<div class="card"><h2>No trade today</h2>NIFTY was neutral after the first hour (within ±${r.params.neutral_band}% ${r.params.basis === "open" ? "of its 9:15 open" : "of yesterday's close"}). In 12 months of testing, neutral days lost money, so Money sits them out.</div>`;
   if (pk) {
@@ -433,31 +710,41 @@ function renderToday(r) {
     if (!o.entered) status = `<span class="pill">⏳ ${esc(o.reason || "No entry")}</span>`;
     else if (o.open) status = `<span class="pill ${o.r_now >= 0 ? "pos" : "neg"}">● OPEN · last ${rupee(o.last_price)} at ${esc(o.last_time)} · ${o.r_now >= 0 ? "+" : ""}${o.r_now}R</span>`;
     else status = `<span class="pill ${o.net >= 0 ? "pos" : "neg"}">${o.net >= 0 ? "✔" : "✖"} ${esc({target: "Target hit", stop: "Stop hit", breakeven: "Out at entry (breakeven)", time: "Time exit 3:10 PM"}[o.exit] || o.exit)} · net ${rupee(o.net, true)}</span>`;
-    h += `<div class="card"><h2>${buy ? "BUY" : "SHORT SELL"} ${esc(pk.symbol)} <span class="muted" style="font-weight:400">${esc(pk.name)} · score ${pk.score}/100</span></h2>
-      <div>${status}</div>
-      <div class="why" style="margin-top:6px">${esc(pk.why.join(" · "))}</div>
-      <div class="plan">
-        <div><div class="k">Entry trigger</div><div class="v">${rupee(pl.trigger)}</div><div class="why">5-min close ${buy ? "above" : "below"}, by ${esc(pl.cutoff)}</div></div>
-        <div><div class="k">Entry</div><div class="v">${o.entered ? rupee(o.entry) : "–"}</div><div class="why">${o.entered ? esc(o.entry_time) + " · " + o.qty + " shares" : "not yet"}</div></div>
-        <div><div class="k">Stop-loss</div><div class="v neg">${rupee(o.entered ? o.stop : pl.stop)}</div><div class="why">first-hour midpoint${pl.trail_be ? "; to entry at +1R" : ""}</div></div>
-        <div><div class="k">Target (1 : ${pl.r})</div><div class="v pos">${rupee(o.entered ? o.target : pl.target)}</div><div class="why">${o.entered ? "" : "expected, if entry fills at " + rupee(pl.trigger) + " · "}or out by ${esc(pl.flat_by)}</div></div>
-        <div><div class="k">Profit at target</div><div class="v pos">${o.entered ? rupee(o.qty * Math.abs(o.target - o.entry), true) : rupee(r.params.profit_goal, true)}</div><div class="why">desired ${rupee(r.params.profit_goal)}, before charges</div></div>
-        <div><div class="k">Loss at stop</div><div class="v neg">${o.entered ? rupee(-o.qty * o.risk) : rupee(-r.params.max_loss)}</div><div class="why">${o.entered ? rupee(o.risk) + " a share × " + o.qty : "desired profit ÷ " + r.params.r}</div></div>
-        ${o.net != null ? `<div><div class="k">Exit</div><div class="v">${rupee(o.exit_price)}</div><div class="why">${esc(o.exit_time)} · charges ${rupee(o.charges)}</div></div>` : ""}
-      </div>
+    h += `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <h2 style="margin:0">Today's pick</h2><span class="muted">chart score ${pk.score}/100</span><span style="margin-left:auto">${status}</span></div>
+      ${ticket({symbol: pk.symbol, name: pk.name, side: pk.side, qty: o.entered ? o.qty : null,
+        entry: o.entered ? o.entry : pl.trigger, stop: o.entered ? o.stop : pl.stop, target: o.entered ? o.target : pl.target,
+        last: o.last_price || null,
+        profit: o.entered ? o.qty * Math.abs(o.target - o.entry) : r.params.profit_goal,
+        loss: o.entered ? o.qty * o.risk : r.params.max_loss,
+        entryLabel: o.entered ? "Entry" : "Enter at",
+        entryNote: o.entered ? "filled " + esc(o.entry_time) : "5-min close " + (buy ? "above" : "below") + ", by " + esc(pl.cutoff),
+        stopNote: o.entered && o.stop === o.entry ? "moved to your entry at +1R" : "middle of the hour's range",
+        targetNote: "1 : " + pl.r + " · or out by " + esc(pl.flat_by),
+        how: (o.net != null ? "Exit " + rupee(o.exit_price) + " at " + esc(o.exit_time) + ", charges " + rupee(o.charges) + ". " : "") + "Why: " + esc(pk.why.join(", ")) + "."})}
       ${o.entered && o.qty * Math.abs(o.target - o.entry) < 0.9 * r.params.profit_goal ? `<div class="note"><b>Note:</b> your budget limits this trade to ${o.qty} shares, so the target makes ${rupee(o.qty * Math.abs(o.target - o.entry))} instead of ${rupee(r.params.profit_goal)}. Raise the budget or lower the desired profit.</div>` : ""}
       <div id="pchart"></div>
+      <div class="xgrid" id="pextras"></div>
       ${pk.history && pk.history.fired ? `<div class="note">Same rule on ${esc(pk.symbol)}'s last ${pk.history.sessions} sessions: fired ${pk.history.fired} times, ${pk.history.wins} ended up, average ${pk.history.avg_r >= 0 ? "+" : ""}${pk.history.avg_r}R (${Object.entries(pk.history.exits).map(([k, v]) => v + " " + k).join(", ")}).</div>` : ""}
       <div class="note">Paper trade: Money does not place orders. In Zerodha this is an intraday (MIS) ${buy ? "buy" : "short sell"}; place the stop-loss and target orders yourself and cancel the other when one fills.</div>
     </div>`;
   }
   if (r.shortlist.length) {
-    h += `<div class="card"><h2>Shortlist (${r.shortlist.length})</h2><table><tr><th>Stock</th><th>Side</th><th class="n">Move</th><th class="n">Score</th><th>Why</th></tr>` +
-      r.shortlist.map(c => `<tr class="${pk && c.symbol === pk.symbol ? "pickrow" : ""}"><td><b>${esc(c.symbol)}</b><div class="why">${esc(r.names[c.symbol] || "")}</div></td><td>${c.side === "buy" ? "BUY" : "SHORT"}</td><td class="n ${c.move_pct >= 0 ? "pos" : "neg"}">${pct(c.move_pct)}<div class="why">${r.params.basis === "open" ? "9:15→10:15" : "vs yesterday"}</div></td><td class="n">${c.score}</td><td class="why">${c.skip ? "<i>skipped: " + esc(c.skip) + "</i>" : esc(c.why.join(" · "))}</td></tr>`).join("") + `</table></div>`;
+    h += `<div class="card"><h2>Shortlist (${r.shortlist.length})</h2><div style="overflow-x:auto"><table><tr><th>Stock</th><th>Side</th><th class="n">Price now</th><th class="n">Move</th><th class="n">Score</th><th class="whycol">Why</th></tr>` +
+      r.shortlist.map(c => `<tr class="srow slrow ${pk && c.symbol === pk.symbol ? "pickrow" : ""}" data-s="${esc(c.symbol)}" data-side="${esc(c.side)}" tabindex="0" title="Open ${esc(c.symbol)} in the Trade calculator"><td><b>${esc(c.symbol)}</b><div class="why">${esc(r.names[c.symbol] || "")}</div></td><td>${c.side === "buy" ? "BUY" : "SHORT"}</td><td class="n">${c.last != null ? `<b>${rupee(c.last)}</b><div class="why ${c.day_pct >= 0 ? "pos" : "neg"}" style="white-space:nowrap">${c.day_pct != null ? pct(c.day_pct) + " today" : ""}</div><div class="why" style="white-space:nowrap">${esc(c.last_time)}</div>` : "–"}</td><td class="n ${c.move_pct >= 0 ? "pos" : "neg"}">${pct(c.move_pct)}<div class="why">${r.window ? "in " + w0 + "–" + w1 : r.params.basis === "open" ? "9:15→10:15" : "vs yesterday"}</div></td><td class="n">${c.score}</td><td class="why whycol">${c.skip ? "<i>skipped: " + esc(c.skip) + "</i>" : esc(c.why.join(" · "))}</td></tr>`).join("") + `</table></div><div class="muted" style="margin-top:6px">Tap a stock to see its entry, stop-loss, target and quantity. Prices are the latest 5-minute close. Press Analyse again, or turn on 🔔 Alerts, to refresh.</div></div>`;
   } else if (!r.note && r.window) h += `<div class="card">No stock was 1% to 3% on yesterday with a chart score of 80+ and its ${w0}–${w1} hour moving with the market.</div>`;
   else if (!r.note) h += `<div class="card">No stock moved ${r.params.min_move}% to ${r.params.max_move}% ${r.params.basis === "open" ? "between 9:15 and 10:15" : "from yesterday's close by 10:15"} in the market's direction.</div>`;
   $("#today").innerHTML = h;
+  document.querySelectorAll("#today .slrow").forEach(tr => {
+    const open = () => openInCalc(tr.dataset.s, tr.dataset.side, r.live ? "" : r.date);
+    tr.onclick = open;
+    tr.onkeydown = e => { if (e.key === "Enter") open(); };
+  });
   if (pk && pk.bars.length) priceChart($("#pchart"), Object.assign(pk, {win: [w0, w1]}));
+  if (pk) { const po = pk.outcome || {};
+    loadExtras($("#pextras"), {symbol: pk.symbol, side: pk.side,
+      entry: po.entered ? po.entry : pk.plan.trigger, stop: pk.plan.stop,
+      target: po.entered ? po.target : pk.plan.target, from: po.entered ? po.entry_time : w1}); }
 }
 
 /* ---- charts: hand-built SVG, one series each, recessive grid, hover tooltip ---- */
@@ -472,7 +759,8 @@ function priceChart(el, pk) {
   const x = i => L + (W - L - R) * (i / Math.max(1, bars.length - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(pk.symbol)} 5-minute closes with trigger, stop and target">`;
   for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(2)}</text>`; }
-  bars.forEach((b, i) => { if (b.t.endsWith(":15") && ["09", "10", "11", "12", "13", "14", "15"].includes(b.t.slice(0, 2))) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${b.t}</text>`; });
+  const hrs = (el.clientWidth || W) < 560 ? ["09", "11", "13", "15"] : ["09", "10", "11", "12", "13", "14", "15"];
+  bars.forEach((b, i) => { if (b.t.endsWith(":15") && hrs.includes(b.t.slice(0, 2))) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${b.t}</text>`; });
   const [wa, wb] = pk.win || ["09:15", "10:15"], wA = Math.max(0, bars.findIndex(b => b.t >= wa)), fhEnd = bars.findIndex(b => b.t >= wb);
   if (fhEnd > 0) s += `<rect x="${x(wA)}" y="${T}" width="${x(fhEnd) - x(wA)}" height="${H - T - B}" fill="var(--grid)" opacity=".55"/><text x="${x(wA) + 4}" y="${T + 12}">${wa === "09:15" ? "first hour" : wa + "–" + wb}</text>`;
   levels.forEach(l => s += `<line x1="${L}" x2="${W - R}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="${l.c}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - R + 6}" y="${y(l.v) + 4}" style="fill:var(--text-primary)">${l.n} ${l.v.toFixed(2)}</text>`);
@@ -559,6 +847,21 @@ function renderBacktest(r) {
   $("#btout").innerHTML = h;
   equityChart($("#eq"), r.trades); monthChart($("#mo"), r.months);
 }
+
+// ---- phone app: install, offline start, and a signed-out session sends you to the sign-in page
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...a) => {
+  const r = await _fetch(...a);
+  if (r.status === 401) { location.href = "/login?next=" + encodeURIComponent(location.pathname); }
+  return r;
+};
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("#installbtn").classList.remove("hidden"); });
+$("#installbtn").onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("#installbtn").classList.add("hidden"); }
+};
+if (window.matchMedia("(display-mode: standalone)").matches) document.body.classList.add("standalone");
 </script>
 </body>
 </html>
