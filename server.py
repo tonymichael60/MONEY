@@ -28,7 +28,38 @@ def _num(q, k, default=None, cast=float):
     v = (q.get(k) or [None])[0]
     if v in (None, ""):
         return default
-    return cast(v)
+    try:
+        x = cast(v)
+    except ValueError:
+        raise D.DataError("%s must be a number" % k)
+    if x != x or x in (float("inf"), float("-inf")):
+        raise D.DataError("%s must be a number" % k)
+    return x
+
+
+def _day(text, st):
+    """A date from the page: blank = today; anything else must be YYYY-MM-DD."""
+    if not text:
+        return datetime.date.fromisoformat(st["date"])
+    try:
+        return datetime.date.fromisoformat(text.strip())
+    except ValueError:
+        raise D.DataError("the date must look like 2026-11-23")
+
+
+def _check(p):
+    """Refuse settings that cannot make a trade, with a plain reason instead of a crash."""
+    if not p.get("r") or p["r"] < 0.5 or p["r"] > 10:
+        raise D.DataError("risk : reward must be between 1 : 0.5 and 1 : 10")
+    if not p.get("profit_goal") or p["profit_goal"] <= 0:
+        raise D.DataError("desired profit must be more than 0")
+    if not p.get("budget") or p["budget"] < 1000:
+        raise D.DataError("budget must be at least 1,000")
+    if p["profit_goal"] > p["budget"]:
+        raise D.DataError("desired profit is larger than your whole budget: lower it or raise the budget")
+    if not 0 <= p.get("min_move", 0) <= p.get("max_move", 99):
+        raise D.DataError("the move range must go from low to high (for example 1 to 2)")
+    return p
 
 
 def _params(q):
@@ -38,7 +69,7 @@ def _params(q):
                  basis=basis if basis in ("open", "prev_close") else None)
     if p.get("basis") == "open":
         p["market_basis"] = "open"          # judge NIFTY on its own first hour too
-    return p
+    return _check(p)
 
 
 def _ws(q):
@@ -56,8 +87,10 @@ def _ws(q):
     else:
         try:
             h, mm = map(int, end.split(":")[:2])
+            if not (0 <= h <= 23 and 0 <= mm <= 59):
+                raise ValueError
         except ValueError:
-            raise D.DataError("hour ending must look like 12:15")
+            raise D.DataError("hour ending must be a time like 12:15")
         m = h * 60 + mm
     m = (m - (9 * 60 + 15)) // 5 * 5           # minutes after 9:15, on the 5-minute grid
     if m < 60:
@@ -86,7 +119,7 @@ def analyse(q):
     st = D.market_status()
     day = (q.get("date") or [None])[0]
     live = not day
-    day = datetime.date.fromisoformat(day) if day else datetime.date.fromisoformat(st["date"])
+    day = _day(day, st)
     L = D.load((q.get("list") or ["nifty100"])[0], 5, progress=_progress, live=live)
     if day not in L["index"]:
         prior = [d for d in L["index"] if d < day]
@@ -101,6 +134,14 @@ def analyse(q):
     res = _runner(raw)(day, L, 5, p, live=live and day.isoformat() == st["date"])
     res["names"] = {c["symbol"]: L["names"].get(c["symbol"], "") for c in res["shortlist"]}
     res["shortlist"] = res["shortlist"][:15]
+    for c in res["shortlist"]:                 # the latest price of every shortlisted stock, not just the pick
+        bars = (L["data"].get(c["symbol"]) or {}).get(day) or []
+        if bars:
+            b = bars[-1]
+            c["last"] = round(b["c"], 2)
+            c["last_time"] = (b["t"] + datetime.timedelta(minutes=5)).strftime("%I:%M %p").lstrip("0")
+            pc = E.prev_close(L["daily"].get(c["symbol"]) or {}, day)
+            c["day_pct"] = round(100 * (b["c"] / pc - 1), 2) if pc else None
     res["live"] = live and day.isoformat() == st["date"]
     res["params"] = p
     if res.get("pick"):
@@ -168,7 +209,7 @@ def calc(q):
     st = D.market_status()
     day = (q.get("date") or [None])[0]
     live = not day
-    day = datetime.date.fromisoformat(day) if day else datetime.date.fromisoformat(st["date"])
+    day = _day(day, st)
     try:
         days = D.bars(sym, 5, live=live)
     except D.DataError:
@@ -241,6 +282,11 @@ def calc(q):
                 o["last_price"] = lp
                 o["last_time"] = "live"
                 o["r_now"] = round(s * (lp - o["entry"]) / risk, 2) if risk else 0
+    try:
+        import extras as X
+        res["risk"] = X.risk_check(res, p)
+    except Exception:
+        pass
     return res
 
 
@@ -263,6 +309,32 @@ def password():
 PIN = {}
 
 
+COOKIE = "money_session"
+PUBLIC = {"/login", "/logout", "/healthz", "/manifest.webmanifest", "/sw.js"}
+STATIC = {"/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+          "/sw.js": ("sw.js", "text/javascript; charset=utf-8")}
+ICONS = {"icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png", "favicon.png"}
+
+
+def _session(pw):
+    """The signed-in cookie: a hash of the password, so changing the password signs everyone out."""
+    import hashlib
+    import hmac
+    return hmac.new(pw.encode(), b"money-session-v1", hashlib.sha256).hexdigest()
+
+
+def _cookie(handler, name):
+    for part in (handler.headers.get("Cookie") or "").split(";"):
+        k, _, v = part.strip().partition("=")
+        if k == name:
+            return v
+    return ""
+
+
+def _secure(handler):
+    return bool(os.environ.get("PORT")) or handler.headers.get("X-Forwarded-Proto") == "https"
+
+
 def _authorized(handler):
     pw = password()
     if not pw:
@@ -271,19 +343,55 @@ def _authorized(handler):
         return True                      # the laptop itself never needs the phone PIN
     import base64
     import hmac
+    if hmac.compare_digest(_cookie(handler, COOKIE).encode(), _session(pw).encode()):
+        return True
     h = handler.headers.get("Authorization") or ""
-    if h.startswith("Basic "):
+    if h.startswith("Basic "):           # still accepted (older bookmarks, scripts)
         try:
             given = base64.b64decode(h[6:]).decode("utf-8", "replace").split(":", 1)[-1]
         except ValueError:
             given = ""
         if hmac.compare_digest(given.encode(), pw.encode()):
             return True
-    handler.send_response(401)
-    handler.send_header("WWW-Authenticate", 'Basic realm="Money", charset="UTF-8"')
-    handler.send_header("Content-Length", "0")
-    handler.end_headers()
+    path = urllib.parse.urlparse(handler.path).path
+    if path.startswith("/api/"):
+        handler._json({"error": "signed out: reload Money and sign in again", "signin": True}, 401)
+    else:                                # pages go to the sign-in screen and come back after
+        handler.send_response(302)
+        handler.send_header("Location", "/login?next=" + urllib.parse.quote(handler.path, safe=""))
+        handler.send_header("Content-Length", "0")
+        handler.end_headers()
     return False
+
+
+def _login_page(handler, nxt="/", err="", code=200):
+    import html
+    with open(os.path.join(WEB, "login.html"), encoding="utf-8") as fh:
+        body = fh.read().replace("__NEXT__", html.escape(nxt, quote=True)).replace("__ERR__", html.escape(err)).encode()
+    handler.send_response(code)
+    handler.send_header("Content-Type", "text/html; charset=utf-8")
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def _safe_next(n):
+    return n if n.startswith("/") and not n.startswith("//") and "\\" not in n else "/"
+
+
+def _send_file(handler, path, ctype, cache="no-cache"):
+    try:
+        with open(path, "rb") as fh:
+            body = fh.read()
+    except OSError:
+        return handler._json({"error": "not found"}, 404)
+    handler.send_response(200)
+    handler.send_header("Content-Type", ctype)
+    handler.send_header("Cache-Control", cache)
+    handler.send_header("Content-Length", str(len(body)))
+    handler.end_headers()
+    handler.wfile.write(body)
 
 
 class H(BaseHTTPRequestHandler):
@@ -303,6 +411,23 @@ class H(BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(u.query)
         if u.path == "/healthz":           # for the keep-awake ping on the cloud: no data, no password
             return self._json({"ok": True})
+        if u.path in STATIC:
+            f, ct = STATIC[u.path]
+            return _send_file(self, os.path.join(WEB, f), ct)
+        if u.path.startswith("/icons/") and u.path[7:] in ICONS:
+            return _send_file(self, os.path.join(WEB, "icons", u.path[7:]), "image/png", "public, max-age=604800")
+        if u.path == "/login":
+            if not password():
+                self.send_response(302); self.send_header("Location", "/"); self.send_header("Content-Length", "0"); self.end_headers()
+                return
+            return _login_page(self, _safe_next((q.get("next") or ["/"])[0]))
+        if u.path == "/logout":
+            self.send_response(302)
+            self.send_header("Set-Cookie", "%s=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" % COOKIE)
+            self.send_header("Location", "/login")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if not _authorized(self):
             return
         if u.path in ("/", "/index.html"):
@@ -321,10 +446,11 @@ class H(BaseHTTPRequestHandler):
                 D.save_settings(source=want)
             self._json({"source": D.source()})
         elif u.path == "/api/token":
+            cloud = bool(os.environ.get("PORT"))
             if not D.has_token():
-                return self._json({"set": False})
+                return self._json({"set": False, "cloud": cloud})
             p = D.ltp("^NSEI")
-            self._json({"set": True, "ok": p is not None, "nifty": p})
+            self._json({"set": True, "ok": p is not None, "nifty": p, "cloud": cloud})
         elif u.path == "/api/source/test":
             import time as _t
             t0 = _t.time()
@@ -352,6 +478,29 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 traceback.print_exc()
                 self._json({"error": "%s: %s" % (type(e).__name__, e)}, 500)
+        elif u.path in ("/api/scan", "/api/news", "/api/timemachine"):
+            import extras as X
+            g = lambda k, d="": (q.get(k) or [d])[0]
+            try:
+                if u.path == "/api/scan":
+                    out = X.scan(g("list", "nifty500"))
+                elif u.path == "/api/news":
+                    out = X.news(g("symbol"), int(g("hours", "48") or 48))
+                else:
+                    try:
+                        nums = [float(g(k)) for k in ("entry", "stop", "target")]
+                    except ValueError:
+                        raise D.DataError("the Time Machine needs an entry, a stop and a target price")
+                    if not g("symbol"):
+                        raise D.DataError("type an NSE stock symbol")
+                    out = X.time_machine(g("symbol").upper(), g("side", "buy"), *nums,
+                                         from_time=g("from") or None, flat_by=g("flat_by", "15:10"))
+                self._json(json.loads(json.dumps(out, default=str)))
+            except (D.DataError, ValueError) as e:
+                self._json({"error": str(e)}, 400)
+            except Exception as e:
+                traceback.print_exc()
+                self._json({"error": "%s: %s" % (type(e).__name__, e)}, 500)
         elif u.path == "/api/job":
             with LOCK:
                 self._json(dict(JOB))
@@ -359,10 +508,34 @@ class H(BaseHTTPRequestHandler):
             self._json({"error": "not found"}, 404)
 
 
+_FAILS = {}
+
+
 def _do_post(self):
+    u = urllib.parse.urlparse(self.path)
+    if u.path == "/login":
+        import hmac
+        import time as _t
+        n = int(self.headers.get("Content-Length") or 0)
+        form = urllib.parse.parse_qs((self.rfile.read(min(n, 4096)) or b"").decode("utf-8", "replace"))
+        given = (form.get("password") or [""])[0]
+        nxt = _safe_next((form.get("next") or ["/"])[0])
+        ip = self.client_address[0]
+        pw = password()
+        if pw and hmac.compare_digest(given.encode(), pw.encode()):
+            _FAILS.pop(ip, None)
+            self.send_response(303)
+            self.send_header("Set-Cookie", "%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Lax%s" % (
+                COOKIE, _session(pw), 30 * 86400, "; Secure" if _secure(self) else ""))
+            self.send_header("Location", nxt)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        _FAILS[ip] = _FAILS.get(ip, 0) + 1
+        _t.sleep(min(5, _FAILS[ip]))          # slow down guessing
+        return _login_page(self, nxt, "That password is not right. Try again.", 401)
     if not _authorized(self):
         return
-    u = urllib.parse.urlparse(self.path)
     if u.path != "/api/token":
         return self._json({"error": "not found"}, 404)
     try:
