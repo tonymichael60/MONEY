@@ -236,7 +236,7 @@ def upstox_daily(sym):
 
 
 def now_ist():
-    return datetime.datetime.utcnow() + E.IST
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + E.IST
 
 
 def market_status(now=None):
