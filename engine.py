@@ -371,7 +371,7 @@ def run_day(day, data, daily, index_days, vix_days, bar_min, p, feats=None, live
         pl = plan_for(pick, p)
         o = simulate(data[pick["symbol"]].get(day) or [], pl, bar_min, live=live)
         if o.get("entered"):
-            o["qty"] = q = size(o["entry"], o["stop"], p)
+            o["qty"] = q = size(o["entry"], pl["stop"], p)   # the original stop: the moved (breakeven) stop has no risk left
             if "exit_price" in o:
                 g = q * (o["exit_price"] - o["entry"]) * (1 if pick["side"] == "buy" else -1)
                 ch = charges(q, *((o["entry"], o["exit_price"]) if pick["side"] == "buy" else (o["exit_price"], o["entry"])))
@@ -477,4 +477,6 @@ def run_hour(day, data, daily, index_days, vix_days, bar_min, p, ws=HOUR_TESTED,
     if r["side_rule"] == "none" or not agree:
         r["note"] = "no clear market trend at %s (NIFTY %+.2f%% on yesterday, %+.2f%% in that hour): no trade" % (
             window_label(ws).split(" to ")[1], mc["change_pct"], hour_move)
+    if r.get("pick") and r["pick"].get("plan"):     # show real clock times, not the shifted ones
+        r["pick"]["plan"].update(cutoff=p["cutoff"], flat_by=p["flat_by"])
     return r
