@@ -119,6 +119,32 @@ def ltp(sym):
     return None
 
 
+def _equity_keys(stream):
+    """Read Upstox's instrument file (about 43 MB of JSON, 88,000 rows) a piece at a time and keep
+    only NSE equities. Parsing it whole took about 220 MB, more than the free cloud server allows."""
+    import re
+    obj = re.compile(rb"\{[^{}]*\}")
+    keys, buf = {}, b""
+    while True:
+        chunk = stream.read(1 << 20)
+        if not chunk and not buf:
+            break
+        buf += chunk
+        end = 0
+        for m in obj.finditer(buf):
+            end = m.end()
+            t = m.group()
+            if b'"NSE_EQ"' not in t or b'"instrument_type": "EQ"' not in t and b'"instrument_type":"EQ"' not in t:
+                continue
+            x = json.loads(t)
+            if x.get("segment") == "NSE_EQ" and x.get("instrument_type") == "EQ":
+                keys[x["trading_symbol"]] = x["instrument_key"]
+        buf = buf[end:]
+        if not chunk:
+            break
+    return keys
+
+
 def upstox_keys():
     """NSE symbol -> Upstox instrument key (NSE_EQ|ISIN), from Upstox's instrument file, cached a day."""
     import gzip
@@ -128,14 +154,12 @@ def upstox_keys():
         req = urllib.request.Request(UPSTOX_INSTRUMENTS, headers={"User-Agent": UA})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
-                rows = json.loads(gzip.decompress(r.read()).decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as e:
+                keys = _equity_keys(gzip.GzipFile(fileobj=r))
+        except (urllib.error.URLError, OSError, ValueError, EOFError) as e:
             if not os.path.exists(p):
                 raise DataError("could not load Upstox's instrument list: %s" % getattr(e, "reason", e))
-            rows = None
-        if rows is not None:
-            keys = {x["trading_symbol"]: x["instrument_key"] for x in rows
-                    if x.get("segment") == "NSE_EQ" and x.get("instrument_type") == "EQ"}
+            keys = None
+        if keys:
             with open(p, "w", encoding="utf-8") as fh:
                 json.dump(keys, fh)
     with open(p, encoding="utf-8") as fh:

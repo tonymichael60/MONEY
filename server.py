@@ -317,6 +317,9 @@ def _run(kind, q):
     except Exception as e:
         traceback.print_exc()
         _set(state="error", error="%s: %s" % (type(e).__name__, e))
+    finally:
+        import gc
+        gc.collect()        # hand the job's chart data back before the next one (free cloud plan: 512 MB)
 
 
 def password():
