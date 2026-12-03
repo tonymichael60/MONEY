@@ -79,6 +79,9 @@ input[type=number] { width: 110px; }
 .btn { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 18px; min-height: 36px; border-radius: var(--r-sm); border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .btn:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: .5; cursor: default; }
+.progrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stopbtn { font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 6px 14px; border-radius: var(--r-sm); border: 1px solid var(--border); background: transparent; color: var(--text-primary); cursor: pointer; flex: none; }
+.stopbtn:disabled { opacity: .5; cursor: default; }
 
 /* strategy switch */
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--surface-1); }
@@ -237,7 +240,7 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
       <span class="muted" id="hint"></span>
     </div>
     <div id="watchline"></div>
-    <div id="prog" class="card hidden"><div id="progmsg">Starting…</div><div class="bar"><i id="progbar"></i></div></div>
+    <div id="prog" class="card hidden prog"><div class="progrow"><div id="progmsg">Starting…</div><button class="stopbtn" type="button">Stop</button></div><div class="bar"><i id="progbar"></i></div></div>
     <div id="today"></div>
   </section>
 
@@ -268,7 +271,7 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
       <button class="btn" id="bt">Run backtest</button>
       <span class="muted">First run downloads the data (about a minute for NIFTY 100).</span>
     </div>
-    <div id="prog2" class="card hidden"><div id="progmsg2">Starting…</div><div class="bar"><i id="progbar2"></i></div></div>
+    <div id="prog2" class="card hidden prog"><div class="progrow"><div id="progmsg2">Starting…</div><button class="stopbtn" type="button">Stop</button></div><div class="bar"><i id="progbar2"></i></div></div>
     <p class="note" style="margin-top:-4px"><b>Read with care:</b> this backtest covers the months the settings were tuned on, so it looks better than the rules really are. The year before, the first-hour pick roughly broke even. See How it works → Overfitting check.</p>
     <div id="btout"></div>
   </section>
@@ -342,7 +345,7 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 
 async function status() {
   try {
-    const s = await (await fetch("/api/status")).json();
+    const s = await getJSON("/api/status", 2);
     $("#status").innerHTML = `IST <b>${esc(s.now)}</b> · NSE <b>${esc(s.phase)}</b><br>Next session ${esc(s.next_session)}<br>` +
       `Data <a href="#" id="srcbtn" title="Click to switch the data source">${s.source === "upstox" ? "Upstox API (live, free)" : "Yahoo (1–5 min delay)"}</a>`;
     $("#srcbtn").onclick = async ev => {
@@ -405,39 +408,93 @@ function qs(extra) {
     strategy: $("#strategy").value, hour_end: $("#hourend").value || "now", basis: $("#basis").value, min_move: $("#mmin").value, max_move: $("#mmax").value, ...extra});
   return p.toString();
 }
-async function runJob(kind, extra, progId, barId, msgId) {
-  const r = await fetch(`/api/${kind}?` + qs(extra));
-  if (r.status === 409) throw new Error("Another job is running: wait for it to finish.");
-  $(progId).classList.remove("hidden");
-  for (;;) {
-    await new Promise(r => setTimeout(r, 700));
-    const j = await (await fetch("/api/job")).json();
-    $(msgId).textContent = j.msg || "Working…";
-    $(barId).style.width = (j.total ? 100 * j.done / j.total : 5) + "%";
-    if (j.state === "done") { $(progId).classList.add("hidden"); return j.result; }
-    if (j.state === "error") { $(progId).classList.add("hidden"); throw new Error(j.error); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Plain words for a lost connection: phones drop the network when the app is in the background,
+// and the free cloud server takes up to a minute to wake.
+function friendly(e) {
+  const m = String(e && e.message || e);
+  if (/failed to fetch|networkerror|load failed|network request failed|empty reply|bad reply/i.test(m))
+    return "Can't reach Money's server right now. Check the internet connection and tap the button again. (If Money was asleep, it takes up to a minute to wake.)";
+  return m;
+}
+// fetch + JSON that survives empty or broken replies; retries a few times before giving up
+async function getJSON(url, tries = 1) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url);
+      const t = await r.text();
+      if (!t) throw new Error("empty reply (HTTP " + r.status + ")");
+      try { const j = JSON.parse(t); j._status = r.status; return j; }
+      catch (_) { throw new Error("bad reply (HTTP " + r.status + ")"); }
+    } catch (e) { last = e; if (i < tries - 1) await sleep(Math.min(2000 * (i + 1), 8000)); }
   }
+  throw new Error(friendly(last));
+}
+async function startJob(kind, extra) {
+  for (let i = 0; i < 2; i++) {
+    const r = await getJSON(`/api/${kind}?` + qs(extra), 3);
+    if (r._status !== 409) { if (r.error) throw new Error(r.error); return; }
+    const j = await getJSON("/api/job", 3);              // one is already running
+    if (j.state === "running" && !/^Stopping/.test(j.msg || "")) {
+      if (j.kind === kind) return;                     // same kind: follow it instead of failing
+      throw new Error(`A ${j.kind} is running: wait for it, or press Stop.`);
+    }
+    for (let k = 0; k < 30; k++) { await sleep(1000); const s = await getJSON("/api/job", 3); if (s.state !== "running") break; }
+  }
+  throw new Error("Money is still busy stopping the last job. Try again in a moment.");
+}
+// Start a job (or follow one already running) and wait for it. The job runs on the server, so
+// minimising the app does not stop it: when the app comes back, this loop picks it up again.
+async function runJob(kind, extra, progId, barId, msgId, attach = false) {
+  const prog = $(progId), stop = prog.querySelector(".stopbtn");
+  $(msgId).textContent = attach ? "Continuing the analysis already running…" : "Starting…";
+  $(barId).style.width = "3%";
+  prog.classList.remove("hidden"); stop.disabled = false;
+  stop.onclick = async () => { stop.disabled = true; $(msgId).textContent = "Stopping…"; try { await getJSON("/api/job/stop", 3); } catch (_) {} };
+  try {
+    if (!attach) await startJob(kind, extra);
+    let lostSince = 0;
+    for (;;) {
+      await sleep(document.hidden ? 3000 : 800);
+      let j;
+      try { j = await getJSON("/api/job"); lostSince = 0; }
+      catch (e) {
+        lostSince = lostSince || Date.now();
+        if (Date.now() - lostSince > 120000) throw e;   // two minutes without the server: give up
+        $(msgId).textContent = "Connection lost: retrying…"; continue;
+      }
+      if (j.state === "running") {
+        $(msgId).textContent = j.msg || "Working…";
+        $(barId).style.width = (j.total ? 100 * j.done / j.total : 5) + "%";
+        continue;
+      }
+      if (j.state === "done") return j.result;
+      if (j.state === "error") throw new Error(j.error);
+      if (j.state === "stopped") throw new Error("Stopped. Tap the button to start again.");
+      throw new Error("Money's server restarted and the job was lost. Tap the button to start again.");
+    }
+  } finally { prog.classList.add("hidden"); }
 }
 
-$("#go").onclick = async () => {
+async function analyseNow(attach) {
   $("#go").disabled = true; $("#today").innerHTML = "";
   try {
     const d = $("#date").value;
-    const res = await runJob("analyse", d ? {date: d} : {}, "#prog", "#progbar", "#progmsg");
-    renderToday(res);
-  } catch (e) { $("#today").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+    renderToday(await runJob("analyse", d ? {date: d} : {}, "#prog", "#progbar", "#progmsg", attach));
+  } catch (e) { $("#today").innerHTML = `<div class="card err">${esc(friendly(e))}</div>`; }
   $("#go").disabled = false;
-};
+}
+$("#go").onclick = () => analyseNow(false);
 $("#cgo").onclick = async () => {
   const sym = $("#csym").value.trim();
   if (!sym) { $("#calcout").innerHTML = `<div class="card err">Type an NSE stock symbol, e.g. RELIANCE.</div>`; return; }
   $("#cgo").disabled = true; $("#calcout").innerHTML = `<div class="card">Fetching ${esc(sym.toUpperCase())}…</div>`;
   try {
-    const r = await fetch("/api/calc?" + qs({symbol: sym, side: $("#cside").value, ...($("#cdate").value ? {date: $("#cdate").value} : {})}));
-    const j = await r.json();
+    const j = await getJSON("/api/calc?" + qs({symbol: sym, side: $("#cside").value, ...($("#cdate").value ? {date: $("#cdate").value} : {})}), 2);
     if (j.error) throw new Error(j.error);
     renderCalc(j);
-  } catch (e) { $("#calcout").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  } catch (e) { $("#calcout").innerHTML = `<div class="card err">${esc(friendly(e))}</div>`; }
   $("#cgo").disabled = false;
 };
 $("#csym").addEventListener("keydown", e => { if (e.key === "Enter") $("#cgo").click(); });
@@ -552,12 +609,12 @@ $("#sgo").onclick = async () => {
   $("#sgo").disabled = true;
   $("#scanout").innerHTML = `<div class="card">Scanning ${esc($("#slist").selectedOptions[0].text)} (about 15 seconds for NIFTY 500)…</div>`;
   try {
-    const r = await fetch("/api/scan?list=" + $("#slist").value); SCAN = await r.json();
+    SCAN = await getJSON("/api/scan?list=" + $("#slist").value, 2);
     if (SCAN.error) throw new Error(SCAN.error);
     $("#sfilter").innerHTML = `<option value="">All setups (${SCAN.rows.length})</option>` +
       Object.entries(SCAN.labels).map(([k, v]) => `<option value="${k}">${esc(v)} (${SCAN.counts[k]})</option>`).join("");
     renderScan();
-  } catch (e) { $("#scanout").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  } catch (e) { $("#scanout").innerHTML = `<div class="card err">${esc(friendly(e))}</div>`; }
   $("#sgo").disabled = false;
 };
 $("#sfilter").onchange = () => SCAN && renderScan();
@@ -633,7 +690,8 @@ async function watch() {
   AL.timer = setTimeout(watch, 60000);
 }
 async function watchStep() {
-  const st = await (await fetch("/api/status")).json(), now = hhmm(st.now);
+  let st; try { st = await getJSON("/api/status", 3); } catch (e) { return line("Connection lost: checking again in a minute."); }
+  const now = hhmm(st.now);
   const strat = $("#strategy").value;
   let [ws0, ws1] = winOf(strat === "hour" ? 120 : 0);
   if (strat === "hournow") { ws1 = AL.ws1 || "10:15"; ws0 = AL.ws0 || "09:15"; }
@@ -654,12 +712,13 @@ async function watchStep() {
       [AL.ws0, AL.ws1] = winOf(res.window || 0);
       const pl = res.pick.plan;
       alertOnce("pick", `${res.pick.side === "buy" ? "BUY" : "SHORT"} ${res.pick.symbol}: pick ready`, `Wait for a 5-min close ${res.pick.side === "buy" ? "above" : "below"} ${rupee(pl.trigger)}. Stop-loss ${rupee(pl.stop)}. Entry by 2:30 PM.`, "");
-    } catch (e) { line("Could not read the market: " + e.message); return; }
+    } catch (e) { line("Could not read the market: " + friendly(e)); return; }
     finally { AL.busy = false; }
   }
   const p = AL.pick;
-  const r = await fetch("/api/calc?" + qs({symbol: p.symbol, side: p.side, hour_end: p.hour_end}));
-  const c = await r.json();
+  let c;
+  try { c = await getJSON("/api/calc?" + qs({symbol: p.symbol, side: p.side, hour_end: p.hour_end}), 3); }
+  catch (e) { return line("Connection lost: checking again in a minute."); }
   if (c.error) return line(c.error);
   const o = c.outcome || {}, word = p.side === "buy" ? "BUY" : "SHORT";
   if (o.entered) {
@@ -679,12 +738,26 @@ async function watchStep() {
 }
 AL.on = !!store.get("money-alerts"); setAlertBtn(); if (AL.on) watch();
 
-$("#bt").onclick = async () => {
+async function backtestNow(attach) {
   $("#bt").disabled = true; $("#btout").innerHTML = "";
-  try { renderBacktest(await runJob("backtest", {period: $("#period").value}, "#prog2", "#progbar2", "#progmsg2")); }
-  catch (e) { $("#btout").innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  try { renderBacktest(await runJob("backtest", {period: $("#period").value}, "#prog2", "#progbar2", "#progmsg2", attach)); }
+  catch (e) { $("#btout").innerHTML = `<div class="card err">${esc(friendly(e))}</div>`; }
   $("#bt").disabled = false;
-};
+}
+$("#bt").onclick = () => backtestNow(false);
+
+// On load: the phone app opens Money with ?fresh=1 after it was closed, which stops any old job
+// for a clean start. Otherwise (a reload, or coming back to the page) follow a job still running.
+(async () => {
+  const fresh = new URLSearchParams(location.search).has("fresh");
+  if (fresh) history.replaceState(null, "", location.pathname + location.hash);
+  try {
+    if (fresh) { await getJSON("/api/job/stop", 2); return; }
+    const j = await getJSON("/api/job", 2);
+    if (j.state !== "running") return;
+    if (j.kind === "analyse") analyseNow(true); else if (j.kind === "backtest") backtestNow(true);
+  } catch (_) {}
+})();
 
 function biasPill(b) {
   const m = {bullish: ["▲", "pos", "Bullish: buys only"], bearish: ["▼", "neg", "Bearish: short sells only"], neutral: ["■", "", "Neutral: no trade"]}[b];
