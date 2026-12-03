@@ -20,8 +20,22 @@ def _set(**kw):
         JOB.update(kw)
 
 
+STOP = threading.Event()
+
+
+class Stopped(Exception):
+    """Raised inside a running job after Stop was pressed."""
+
+
 def _progress(done, total, msg):
+    if STOP.is_set():
+        raise Stopped()
     _set(done=done, total=total, msg=msg)
+
+
+def _clean(obj):
+    """JSON-safe copy: dates become text, NaN and infinity become null (browsers reject NaN)."""
+    return json.loads(json.dumps(obj, default=str), parse_constant=lambda c: None)
 
 
 def _num(q, k, default=None, cast=float):
@@ -293,7 +307,11 @@ def calc(q):
 def _run(kind, q):
     try:
         res = (analyse if kind == "analyse" else backtest)(q)
-        _set(state="done", result=json.loads(json.dumps(res, default=str)), msg="Done")
+        if STOP.is_set():
+            raise Stopped()
+        _set(state="done", result=_clean(res), msg="Done")
+    except Stopped:
+        _set(state="stopped", msg="Stopped", result=None)
     except D.DataError as e:
         _set(state="error", error=str(e))
     except Exception as e:
@@ -399,7 +417,7 @@ class H(BaseHTTPRequestHandler):
         pass
 
     def _json(self, obj, code=200):
-        body = json.dumps(obj, default=str).encode()
+        body = json.dumps(_clean(obj)).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -467,6 +485,7 @@ class H(BaseHTTPRequestHandler):
             with LOCK:
                 if JOB["state"] == "running":
                     return self._json({"error": "a job is already running"}, 409)
+                STOP.clear()
                 JOB.update(state="running", done=0, total=0, msg="Starting", result=None, error=None, kind=kind)
             threading.Thread(target=_run, args=(kind, q), daemon=True).start()
             self._json({"started": kind})
@@ -504,6 +523,12 @@ class H(BaseHTTPRequestHandler):
         elif u.path == "/api/job":
             with LOCK:
                 self._json(dict(JOB))
+        elif u.path == "/api/job/stop":
+            with LOCK:
+                if JOB["state"] == "running":
+                    STOP.set()
+                    JOB["msg"] = "Stopping…"
+                self._json(dict(JOB, result=None))
         else:
             self._json({"error": "not found"}, 404)
 
